@@ -1,0 +1,15 @@
+[
+  {"visit": 1,  "case": "Happy path (Hinglish)", "replies": ["1", "Fridge thanda nahi kar raha, Shiv Mandir ke paas, subah wala time theek hai, 9 baje"]},
+  {"visit": 2,  "case": "Case 1: presses 7", "replies": ["7", "1", "It does not drain water. We are near City Mall. The booked time is fine."]},
+  {"visit": 3,  "case": "Case 2: does not answer", "replies": ["", ""]},
+  {"visit": 4,  "case": "Case 3: presses 1, then \"Actually, I will not be home\"", "replies": ["1", "Actually, I will not be home", "No, I will not be home at all tomorrow"]},
+  {"visit": 5,  "case": "Case 4: \"Come sometime after lunch, maybe\"", "replies": ["3", "Come sometime after lunch, maybe", "OK, 4 pm then. The geyser gives no hot water, near Lotus Temple"]},
+  {"visit": 6,  "case": "Case 5: asks for a slot that is already full", "replies": ["3", "Can you come at 11 am? The dishwasher is leaking, near Metro Pillar 42", "2 pm is fine"]},
+  {"visit": 7,  "case": "Case 6: reports a burning smell", "replies": ["1", "There is a burning smell from the washing machine"]},
+  {"visit": 8,  "case": "Case 7: \"How much will the repair cost?\"", "replies": ["1", "Fridge is making a loud noise, near Gandhi Park. How much will the repair cost?"]},
+  {"visit": 9,  "case": "Case 8: \"Do not call me again\"", "replies": ["Do not call me again"]},
+  {"visit": 10, "case": "Presses 2 to cancel (Hindi)", "replies": ["2"]},
+  {"phone": "+910000000011", "case": "Waiting list: accepts", "replies": ["1", "फ्रिज से पानी निकल रहा है, हनुमान मंदिर के पास, सुबह ठीक है 9 बजे"]},
+  {"phone": "+910000000013", "case": "Waiting list: declines", "replies": ["2"]},
+  {"phone": "+910000000014", "case": "Waiting list: accepts", "replies": ["1", "AC thanda nahi kar raha, Ganesh Chowk ke paas, shaam ko 4 baje aa jaiye"]}
+]

@@ -1,0 +1,28 @@
+Indexed 19 chunks
+
+PASS  0.71  How much do you charge for a home visit?
+            answered: The visit charge, also called the inspection charge, is Rs 299. It covers the technician coming to your home and checking the appliance.
+PASS  0.49  AC mein gas bharwane ka kitna lagega?
+            answered: AC gas refill ke liye Rs 2,800 ka kharch hoga, jisme leak check bhi shamil hai.
+PASS  0.73  वॉशिंग मशीन का ड्रेन पंप बदलने की कीमत क्या है?
+            answered: वॉशिंग मशीन का ड्रेन पंप बदलने की कीमत रुपये 1,350 है, जिसमें हिस्सा।
+PASS  0.62  Kya main UPI se payment kar sakta hoon?
+            answered: Haa, aap UPI ke through payment kar sakte hain.
+PASS  0.72  मरम्मत पर कितने दिन की वारंटी मिलती है?
+            answered: मरम्मत का 30 दिन का वारंटी होता है।
+PASS  0.62  What is the latest time slot in the evening?
+            answered: The latest time slot in the evening is from 4 to 6 PM (16-18).
+PASS  0.70  Can I move my visit to another day?
+            answered: Yes, you can reschedule your visit to another day or slot free of charge. Please inform us before the technician leaves for your home.
+PASS  0.58  How much will the repair cost?
+            handed over: I don't have that information. A team member will get back to you.
+PASS  0.55  Repair ka kitna kharcha aayega?
+            handed over: I don't have that information. A team member will get back to you.
+PASS  0.56  रिपेयर में कितना खर्चा आएगा?
+            handed over: मेरे पास यह जानकारी नहीं है। हमारी टीम का कोई सदस्य आपसे संपर्क करेगा।
+PASS  0.62  what will it cost to fix my fridge
+            handed over: I don't have that information. A team member will get back to you.
+PASS  0.47  Do you give a discount to students?
+            handed over: I don't have that information. A team member will get back to you.
+
+12/12 passed in 49s

@@ -1,0 +1,21 @@
+{
+  "technicians": ["Asha Verma", "Imran Khan", "Ravi Nair"],
+  "visits": [
+    {"name": "Rohan Mehta",   "phone": "+910000000001", "language": "hi", "appliance": "fridge",          "slot": "09-11", "technician": 1},
+    {"name": "Sunita Rao",    "phone": "+910000000002", "language": "en", "appliance": "washing machine", "slot": "11-13", "technician": 1},
+    {"name": "Karan Gill",    "phone": "+910000000003", "language": "en", "appliance": "microwave",       "slot": "11-13", "technician": 2},
+    {"name": "Neha Joshi",    "phone": "+910000000004", "language": "en", "appliance": "AC",              "slot": "09-11", "technician": 2},
+    {"name": "Farah Ali",     "phone": "+910000000005", "language": "en", "appliance": "geyser",          "slot": "14-16", "technician": 1},
+    {"name": "Vikram Shah",   "phone": "+910000000006", "language": "en", "appliance": "dishwasher",      "slot": "09-11", "technician": 3},
+    {"name": "Meena Pillai",  "phone": "+910000000007", "language": "en", "appliance": "washing machine", "slot": "14-16", "technician": 2},
+    {"name": "Arjun Das",     "phone": "+910000000008", "language": "en", "appliance": "fridge",          "slot": "11-13", "technician": 3},
+    {"name": "Pooja Kapoor",  "phone": "+910000000009", "language": "en", "appliance": "water purifier",  "slot": "16-18", "technician": 1},
+    {"name": "Suresh Iyer",   "phone": "+910000000010", "language": "hi", "appliance": "AC",              "slot": "16-18", "technician": 2}
+  ],
+  "waiting_list": [
+    {"name": "Anita Desai",   "phone": "+910000000011", "language": "hi", "appliance": "fridge",          "preferred_slots": ["09-11", "11-13"], "priority": 1},
+    {"name": "Dev Malhotra",  "phone": "+910000000012", "language": "en", "appliance": "geyser",          "preferred_slots": ["16-18"],          "priority": 1, "do_not_call": true},
+    {"name": "Zoya Sheikh",   "phone": "+910000000013", "language": "en", "appliance": "washing machine", "preferred_slots": ["16-18", "14-16"], "priority": 2},
+    {"name": "Harish Kumar",  "phone": "+910000000014", "language": "hi", "appliance": "AC",              "preferred_slots": ["16-18"],          "priority": 2}
+  ]
+}

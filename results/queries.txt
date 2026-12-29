@@ -1,0 +1,80 @@
+                                                           Tomorrow's schedule (PostgreSQL)                                                           
+┏━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ technician ┃ slot  ┃ status    ┃ customer     ┃ appliance       ┃ landmark        ┃ source       ┃ reason                                          ┃
+┡━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ Asha Verma │ 09-11 │ confirmed │ Rohan Mehta  │ fridge          │ Shiv Mandir     │ booking      │ Customer confirmed: 09-11 is free and suits     │
+│            │       │           │              │                 │                 │              │ them.                                           │
+├────────────┼───────┼───────────┼──────────────┼─────────────────┼─────────────────┼──────────────┼─────────────────────────────────────────────────┤
+│ Asha Verma │ 11-13 │ confirmed │ Sunita Rao   │ washing machine │ City Mall       │ booking      │ Customer confirmed: 11-13 is free and suits     │
+│            │       │           │              │                 │                 │              │ them.                                           │
+├────────────┼───────┼───────────┼──────────────┼─────────────────┼─────────────────┼──────────────┼─────────────────────────────────────────────────┤
+│ Asha Verma │ 16-18 │ held      │ Pooja Kapoor │ water purifier  │                 │ booking      │ Customer asked not to be called; number         │
+│            │       │           │              │                 │                 │              │ blocked, a person decides the visit without     │
+│            │       │           │              │                 │                 │              │ phoning.                                        │
+├────────────┼───────┼───────────┼──────────────┼─────────────────┼─────────────────┼──────────────┼─────────────────────────────────────────────────┤
+│ Imran Khan │ 09-11 │ confirmed │ Anita Desai  │ fridge          │ Hanuman Mandir  │ waiting_list │ Customer confirmed: 09-11 is free and suits     │
+│            │       │           │              │                 │                 │              │ them.                                           │
+├────────────┼───────┼───────────┼──────────────┼─────────────────┼─────────────────┼──────────────┼─────────────────────────────────────────────────┤
+│ Imran Khan │ 11-13 │ held      │ Karan Gill   │ microwave       │                 │ booking      │ No answer after 2 calls; home may be locked, a  │
+│            │       │           │              │                 │                 │              │ person should check.                            │
+├────────────┼───────┼───────────┼──────────────┼─────────────────┼─────────────────┼──────────────┼─────────────────────────────────────────────────┤
+│ Imran Khan │ 14-16 │ held      │ Meena Pillai │ washing machine │                 │ booking      │ Possible danger reported ("There is a burning   │
+│            │       │           │              │                 │                 │              │ smell from the washing machine"); a person must │
+│            │       │           │              │                 │                 │              │ act at once.                                    │
+├────────────┼───────┼───────────┼──────────────┼─────────────────┼─────────────────┼──────────────┼─────────────────────────────────────────────────┤
+│ Imran Khan │ 16-18 │ confirmed │ Harish Kumar │ AC              │ Ganesh Chowk    │ waiting_list │ Customer confirmed: 16-18 is free and suits     │
+│            │       │           │              │                 │                 │              │ them.                                           │
+├────────────┼───────┼───────────┼──────────────┼─────────────────┼─────────────────┼──────────────┼─────────────────────────────────────────────────┤
+│ Ravi Nair  │ 11-13 │ confirmed │ Arjun Das    │ fridge          │ Gandhi Park     │ booking      │ Customer confirmed: 11-13 is free and suits     │
+│            │       │           │              │                 │                 │              │ them. A person must answer: "How much will the  │
+│            │       │           │              │                 │                 │              │ repair cost?"                                   │
+├────────────┼───────┼───────────┼──────────────┼─────────────────┼─────────────────┼──────────────┼─────────────────────────────────────────────────┤
+│ Ravi Nair  │ 14-16 │ confirmed │ Vikram Shah  │ dishwasher      │ Metro Pillar 42 │ booking      │ Customer chose a time: 14-16 is free and suits  │
+│            │       │           │              │                 │                 │              │ them.                                           │
+├────────────┼───────┼───────────┼──────────────┼─────────────────┼─────────────────┼──────────────┼─────────────────────────────────────────────────┤
+│ Ravi Nair  │ 16-18 │ confirmed │ Farah Ali    │ geyser          │ Lotus Temple    │ booking      │ Customer chose a time: 16-18 is free and suits  │
+│            │       │           │              │                 │                 │              │ them.                                           │
+└────────────┴───────┴───────────┴──────────────┴─────────────────┴─────────────────┴──────────────┴─────────────────────────────────────────────────┘
+
+One saved MongoDB document  db.call_transcripts.findOne({visit_id: 6})
+{
+  "visit_id": 6,
+  "turns": [
+    {
+      "who": "agent",
+      "text": "Hello Vikram, this is the repair service about your dishwasher visit tomorrow, 9 to 11 AM. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."
+    },
+    {
+      "who": "customer",
+      "text": "3"
+    },
+    {
+      "who": "agent",
+      "text": "Sure, let us find another time. Please tell me the problem with the appliance, a landmark near your home, and the time that suits you."
+    },
+    {
+      "who": "customer",
+      "text": "Can you come at 11 am? The dishwasher is leaking, near Metro Pillar 42"
+    },
+    {
+      "who": "agent",
+      "text": "Sorry, 11 AM to 1 PM is already full. Which time suits you: 9 to 11 AM or 2 to 4 PM?"
+    },
+    {
+      "who": "customer",
+      "text": "2 pm is fine"
+    },
+    {
+      "who": "agent",
+      "text": "Your visit is fixed for tomorrow, 2 to 4 PM. Goodbye!"
+    }
+  ],
+  "visit_date": "2026-12-31"
+}
+
+Cases sent to a human  db.decision_logs.find({sent_to_human: true, resolved: false}).sort({priority: 1, at: 1})
+  P1  visit 7: Possible danger reported ("There is a burning smell from the washing machine"); a person must act at once.
+  P2  visit 9: Customer asked not to be called; number blocked, a person decides the visit without phoning.
+  P3  visit 3: No answer after 2 calls; home may be locked, a person should check.
+  P3  visit 4: Customer is not available tomorrow; slot freed, a person will arrange another day.
+  P3  visit 8: Customer confirmed: 11-13 is free and suits them. A person must answer: "How much will the repair cost?"

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Repair visit console</title>
+<style>
+:root{color-scheme:light;--ink:#14232e;--mute:#566673;--wall:#dfe7ea;--rack:#1f5f8b;--slot:#174a6d;--paper:#fff;
+--ok:#bfe3c5;--held:#ffe08a;--wait:#ffc2a1;--red:#c5281c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;
+display:grid;grid-template-columns:minmax(330px,400px) minmax(0,1fr);gap:24px;padding:20px 24px}
+h1{font-size:30px;line-height:1.05;margin:0}h2{font-size:18px;margin:0 0 8px}p{margin:0}
+button,select,input{font:inherit;color:var(--ink);min-height:44px;border-radius:8px;border:1px solid #9fb0ba;background:var(--paper);padding:0 14px}
+button{cursor:pointer;font-weight:600}button:hover{background:#eef4f7}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #f29f05;outline-offset:2px}
+.phone{background:#22303a;color:#fff;border-radius:34px;padding:18px 16px;display:flex;flex-direction:column;gap:12px;height:calc(100vh - 40px);position:sticky;top:20px}
+.phone select{width:100%;color:var(--ink)}
+.talk{flex:1;overflow-y:auto;background:#eef3f5;color:var(--ink);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.talk p{max-width:88%;padding:8px 12px;border-radius:14px;background:#fff;align-self:flex-start;overflow-wrap:anywhere}
+.talk .customer{align-self:flex-end;background:#1f5f8b;color:#fff}
+.talk .decision{max-width:100%;align-self:stretch;background:var(--held);border-radius:6px;font-size:15px}
+.talk .busy{background:none;color:var(--mute)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{font-size:19px;min-height:48px;padding:0}
+.keys .call{background:#2f9e5b;border-color:#2f9e5b;color:#fff;font-size:16px}
+form{display:flex;gap:8px}form input{flex:1;color:var(--ink)}
+.hint{font-size:14px;color:#c8d5dc;min-height:20px}
+main{display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header p{color:var(--mute)}
+.rack{background:var(--rack);border-radius:12px;padding:14px;color:#fff;display:grid;grid-template-columns:92px repeat(4,minmax(0,1fr));gap:10px;box-shadow:inset 0 -5px 0 #123c59}
+.rack b{align-self:center;font-weight:600;line-height:1.2}.rack .hour{text-align:center}
+.cell{background:var(--slot);border-radius:6px;height:118px;padding:0 9px;box-shadow:inset 0 5px 6px #0d314a}
+.card{color:var(--ink);height:108px;overflow:hidden;font-size:13.5px;line-height:1.3;cursor:pointer;position:relative;padding:22px 8px 0;background:var(--c);width:100%;display:block;border:0;border-radius:0 0 4px 4px;min-height:0;text-align:left;font-weight:400}
+.card:hover{background:var(--c)}
+.card::before{content:attr(data-top);position:absolute;inset:0 -5px auto;height:20px;background:inherit;filter:brightness(.9);border-radius:3px;font-size:13px;padding:0 6px;font-weight:600}
+.card strong{display:block;font-size:15px}
+.confirmed{--c:var(--ok)}.held{--c:var(--held)}.new{--c:var(--wait)}
+.on{outline:3px solid #fff}
+.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid #b3c1c9;padding:10px 0}
+li .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}li button{min-height:36px;font-size:14px}
+.p1{color:var(--red);font-weight:700}small{font-size:14px;color:var(--mute)}
+@media(max-width:1000px){body{grid-template-columns:minmax(0,1fr);padding:16px}.phone{position:static;height:640px}.lower{grid-template-columns:minmax(0,1fr)}.scroll{overflow-x:auto}.rack{min-width:640px}}
+</style></head><body>
+<section class="phone" aria-label="Customer's phone">
+  <select id="who" aria-label="Customer to call"></select>
+  <div class="talk" id="talk" aria-live="polite"></div>
+  <p class="hint" id="hint"></p>
+  <div class="keys" id="keys"></div>
+  <form id="form"><input id="text" placeholder="Speak in Hindi or English" autocomplete="off" aria-label="Customer's reply"><button id="send">Say</button></form>
+</section>
+<main>
+  <header><div><h1>Tomorrow's visits</h1><p id="date"></p></div>
+    <div><button id="fill">Offer a free slot to the waiting list</button> <button id="reset">Start over</button></div></header>
+  <div class="scroll"><div class="rack" id="rack"></div></div>
+  <div class="lower"><section><h2 id="qh">Needs a person</h2><ul id="queue"></ul></section>
+    <section><h2>Waiting list</h2><ul id="waiting"></ul></section></div>
+</main>
+<script>{
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const hours={'09-11':'9 to 11','11-13':'11 to 1','14-16':'2 to 4','16-18':'4 to 6'};
+let board, visit=1, call={turns:[]}, busy=false;
+
+async function api(path,body){
+  const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const data=await r.json().catch(()=>({detail:'The server had an error. Check the terminal.'}));
+  if(!r.ok) throw Error(data.detail); return data;
+}
+async function act(work){               // every button goes through here: lock, run, redraw
+  busy=true; draw(); let problem='';
+  try{ await work(); }catch(e){ problem=e.message; }
+  board=await api('board'); call=await api('call/'+visit); busy=false; draw(); if(problem) $('hint').textContent=problem;
+}
+function draw(){
+  if(!board) return;
+  const d=new Date(board.date+'T00:00');
+  $('date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+'. Green is confirmed, yellow is held, orange is from the waiting list.';
+  $('who').innerHTML=board.visits.map(v=>`<option value="${v.id}" ${v.id===visit?'selected':''}>${esc(v.name)}, ${esc(v.appliance)}${v.do_not_call?' (do not call)':''}</option>`).join('');
+  $('talk').innerHTML=(call.turns.map(t=>`<p class="${t.who==='agent'?'agent':'customer'}">${esc(t.text)}</p>`).join('')||'<p class="busy">Press Call to ring this customer. You answer as them.</p>')
+    +(busy?'<p class="busy">…</p>':'')+(call.decision?`<p class="decision"><strong>${call.decision.to_human?'Sent to a person':'Decided'}:</strong> ${esc(call.decision.reason)}</p>`:'');
+  $('talk').scrollTop=1e6;
+  const script=board.scripts[visit], live=call.live&&!busy, off=live?'':'disabled';
+  $('hint').textContent=script?`Test script: ${script.case}`:'';
+  $('keys').innerHTML=[1,2,3,7].map(k=>`<button ${off} data-say="${k}">${k}</button>`).join('')
+    +`<button class="call" id="call" style="grid-column:span 2" ${call.turns.length||busy?'disabled':''}>Call</button><button style="grid-column:span 2;font-size:16px" ${off} data-say="">Stay silent</button>`;
+  $('text').disabled=$('send').disabled=!live;
+  $('rack').innerHTML='<span></span>'+board.slots.map(s=>`<b class="hour">${hours[s]}</b>`).join('')+board.technicians.map(t=>`<b>${esc(t.name)}</b>`+board.slots.map(s=>{
+    const c=board.schedule.find(r=>r.technician_id===t.id&&r.slot===s);
+    return `<div class="cell">${c?`<button class="card ${c.source==='waiting_list'?'new':c.status} ${c.visit_id===visit?'on':''}" data-visit="${c.visit_id}" data-top="${c.status}" title="${esc(c.reason)}"><strong>${esc(c.customer)}</strong>${esc(c.appliance)}</button>`:''}</div>`}).join('')).join('');
+  $('qh').textContent=`Needs a person (${board.queue.length})`;
+  $('queue').innerHTML=board.queue.map(q=>{const v=board.visits.find(v=>v.id===q.visit_id)||{};
+    return `<li><strong class="${q.priority===1?'p1':''}">${q.priority===1?'Urgent: ':''}${esc(v.name)}</strong><br>${esc(q.reason)}<div class="row"><button data-rule="confirm" data-id="${q.visit_id}">Keep the visit</button><button data-rule="release" data-id="${q.visit_id}">Free the slot</button></div></li>`}).join('')||'<li>Nobody is waiting.</li>';
+  $('waiting').innerHTML=board.waiting.map(w=>`<li><strong>${esc(w.name)}</strong>, ${esc(w.appliance)}<br><small>${w.status}. Prefers ${w.preferred_slots.map(s=>hours[s]).join(' or ')}</small></li>`).join('');
+}
+const say=text=>act(async()=>{ call.turns.push({who:'customer',text:text||'(silence)'}); draw(); await api(`call/${visit}/reply`,{text}); });
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||busy) return;
+  if(b.dataset.visit) act(async()=>{ visit=+b.dataset.visit; });
+  else if(b.dataset.rule) act(()=>api('resolve/'+b.dataset.id,{action:b.dataset.rule}));
+  else if('say' in b.dataset) say(b.dataset.say);
+  else if(b.id==='call') act(()=>api(`call/${visit}/start`,{}));
+  else if(b.id==='reset') act(async()=>{ visit=1; await api('reset',{}); });
+  else if(b.id==='fill') act(async()=>{ const r=await api('fill',{}); if(!r.visit_id) throw Error('No waiting customer fits a free slot.'); visit=r.visit_id; await api(`call/${visit}/start`,{}); });
+});
+$('who').onchange=e=>{ const v=+e.target.value; act(async()=>{ visit=v; }); };
+$('form').onsubmit=e=>{ e.preventDefault(); const t=$('text').value.trim(); if(t&&!busy){ $('text').value=''; say(t); } };
+act(async()=>{});
+}</script></body></html>

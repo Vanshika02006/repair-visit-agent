@@ -1,0 +1,32 @@
+flowchart TD
+    S([Visit booked for tomorrow]) --> CALL
+    subgraph A1[1. Calling agent]
+        CALL[calling_agent<br/>Press 1, 2 or 3<br/>saves every response]
+    end
+    subgraph A2[2. Detail agent]
+        LISTEN[listen<br/>waits for the customer]
+        UND[understand<br/>LLM to JSON + safety rules]
+        FAQ[answer_question<br/>RAG on FAQ and prices]
+        CHECK[check<br/>what is missing? is the slot free?]
+    end
+    subgraph A3[3. Decision agent]
+        DEC[decision_agent<br/>fixed rules, one-line reason]
+    end
+    CALL -->|no answer or wrong key, 1st time| CALL
+    CALL -->|1 or 3| LISTEN
+    CALL -->|spoke instead| UND
+    CALL -->|2, or 2nd failure| DEC
+    LISTEN --> UND
+    LISTEN -->|silence| DEC
+    UND -->|asked a question| FAQ --> CHECK
+    UND --> CHECK
+    UND -->|danger, do not call,<br/>not home, model error| DEC
+    CHECK -->|vague, full or missing| LISTEN
+    CHECK -->|complete, or 3 questions asked| DEC
+    DEC -->|clear| E([Done])
+    DEC -->|unclear, urgent or unanswered| H[human_handoff<br/>paused until staff decide] --> E
+    E --> W{Free slot and<br/>someone waiting?}
+    W -->|yes: hold it and call them| CALL
+    W -->|no| F([Schedule ready])
+    classDef human fill:#ffe08a,stroke:#a67c00
+    class H human
