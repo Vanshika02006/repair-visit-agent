@@ -50,7 +50,7 @@ li .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}li button{min-height:
 </section>
 <main>
   <header><div><h1>Tomorrow's visits</h1><p id="date"></p></div>
-    <div><button id="fill">Offer a free slot to the waiting list</button> <button id="reset">Start over</button></div></header>
+    <div><button id="voice">Voice: on</button> <button id="fill">Offer a free slot to the waiting list</button> <button id="reset">Start over</button></div></header>
   <div class="scroll"><div class="rack" id="rack"></div></div>
   <div class="lower"><section><h2 id="qh">Needs a person</h2><ul id="queue"></ul></section>
     <section><h2>Waiting list</h2><ul id="waiting"></ul></section></div>
@@ -58,17 +58,26 @@ li .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}li button{min-height:
 <script>{
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const hours={'09-11':'9 to 11','11-13':'11 to 1','14-16':'2 to 4','16-18':'4 to 6'};
-let board, visit=1, call={turns:[]}, busy=false;
+let board, visit=1, call={turns:[]}, busy=false, voice=true;
 
 async function api(path,body){
   const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   const data=await r.json().catch(()=>({detail:'The server had an error. Check the terminal.'}));
   if(!r.ok) throw Error(data.detail); return data;
 }
-async function act(work){               // every button goes through here: lock, run, redraw
+function speak(){                       // read out what the agent said since the customer's last turn
+  if(!voice||!window.speechSynthesis) return;
+  const last=call.turns.map(t=>t.who).lastIndexOf('customer');
+  const text=call.turns.slice(last+1).map(t=>t.text).join(' '); if(!text) return;
+  const u=new SpeechSynthesisUtterance(text); u.lang=/[\u0900-\u097f]/.test(text)?'hi-IN':'en-IN';
+  u.voice=speechSynthesis.getVoices().find(v=>v.lang===u.lang)||null; speechSynthesis.speak(u);
+}
+async function act(work,talk){          // every button goes through here: lock, run, redraw
+  window.speechSynthesis?.cancel();
   busy=true; draw(); let problem='';
   try{ await work(); }catch(e){ problem=e.message; }
-  board=await api('board'); call=await api('call/'+visit); busy=false; draw(); if(problem) $('hint').textContent=problem;
+  board=await api('board'); call=await api('call/'+visit); busy=false; draw();
+  if(problem) $('hint').textContent=problem; else if(talk) speak();
 }
 function draw(){
   if(!board) return;
@@ -91,15 +100,16 @@ function draw(){
     return `<li><strong class="${q.priority===1?'p1':''}">${q.priority===1?'Urgent: ':''}${esc(v.name)}</strong><br>${esc(q.reason)}<div class="row"><button data-rule="confirm" data-id="${q.visit_id}">Keep the visit</button><button data-rule="release" data-id="${q.visit_id}">Free the slot</button></div></li>`}).join('')||'<li>Nobody is waiting.</li>';
   $('waiting').innerHTML=board.waiting.map(w=>`<li><strong>${esc(w.name)}</strong>, ${esc(w.appliance)}<br><small>${w.status}. Prefers ${w.preferred_slots.map(s=>hours[s]).join(' or ')}</small></li>`).join('');
 }
-const say=text=>act(async()=>{ call.turns.push({who:'customer',text:text||'(silence)'}); draw(); await api(`call/${visit}/reply`,{text}); });
+const say=text=>act(async()=>{ call.turns.push({who:'customer',text:text||'(silence)'}); draw(); await api(`call/${visit}/reply`,{text}); },true);
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||busy) return;
   if(b.dataset.visit) act(async()=>{ visit=+b.dataset.visit; });
   else if(b.dataset.rule) act(()=>api('resolve/'+b.dataset.id,{action:b.dataset.rule}));
   else if('say' in b.dataset) say(b.dataset.say);
-  else if(b.id==='call') act(()=>api(`call/${visit}/start`,{}));
+  else if(b.id==='call') act(()=>api(`call/${visit}/start`,{}),true);
+  else if(b.id==='voice'){ voice=!voice; b.textContent='Voice: '+(voice?'on':'off'); window.speechSynthesis?.cancel(); }
   else if(b.id==='reset') act(async()=>{ visit=1; await api('reset',{}); });
-  else if(b.id==='fill') act(async()=>{ const r=await api('fill',{}); if(!r.visit_id) throw Error('No waiting customer fits a free slot.'); visit=r.visit_id; await api(`call/${visit}/start`,{}); });
+  else if(b.id==='fill') act(async()=>{ const r=await api('fill',{}); if(!r.visit_id) throw Error('No waiting customer fits a free slot.'); visit=r.visit_id; await api(`call/${visit}/start`,{}); },true);
 });
 $('who').onchange=e=>{ const v=+e.target.value; act(async()=>{ visit=v; }); };
 $('form').onsubmit=e=>{ e.preventDefault(); const t=$('text').value.trim(); if(t&&!busy){ $('text').value=''; say(t); } };

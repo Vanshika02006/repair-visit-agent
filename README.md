@@ -33,7 +33,7 @@ PostgreSQL 16 with pgvector comes from the `pgserver` package and starts by itse
 
 ```sh
 python -m voice_agent day          # all 10 calls plus the waiting list; rewrites results/test_cases.md
-python -m voice_agent web          # demo console on http://127.0.0.1:8000
+python -m voice_agent web          # demo console on http://127.0.0.1:8000; the agent speaks aloud
 python -m voice_agent call 6       # you play customer 6 (add --voice to hear the agent on macOS)
 python -m voice_agent queue        # cases waiting for a person
 python -m voice_agent resolve 7 confirm --note "Called, unplugged, safe"
@@ -79,7 +79,7 @@ The graph stops with `interrupt()` at every customer turn and resumes with `Comm
 
 ## Known limits
 
-- Simulation only: no telephony or speech recognition. Real speech brings recognition errors that these tests do not cover.
+- Simulation only: no telephony or speech recognition; the agent's voice is the browser's or macOS text to speech, and the customer types. Real speech brings recognition errors that these tests do not cover.
 - RAG passes its 12-question check, but one prompt example was added after a failure there, so it is not a held-out score. It errs towards handing over: "Do you repair TVs?" goes to a person although the FAQ covers it. All prices are sample data.
 - One day, four fixed slots, any technician can repair anything, no travel time.
 - Time rules cover common Hindi, Hinglish and English phrases. An unknown phrase leads to another question, then a person.
